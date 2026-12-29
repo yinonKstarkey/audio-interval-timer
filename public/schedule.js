@@ -99,3 +99,28 @@ export function shouldDuck(config, t) {
 export function endTime(config) {
   return config.mode === 'fixed' ? Infinity : config.times.at(-1) - config.offset + BEEP_LENGTH + 2 * DUCK_TAIL;
 }
+
+// shortcut: native sessions get their whole schedule up front, so fixed intervals
+// stop after 12 h; send the plan in parts if anyone needs longer.
+const PLAN_LIMIT = 12 * 3600;
+const MIN_GAP = 1; // restoring other audio for less than this would only flutter
+
+/** The whole session as data for the native players: when to lower other audio, and each sound. */
+export function buildPlan(config) {
+  const end = Math.min(endTime(config), PLAN_LIMIT);
+  const windows = [];
+  let open;
+  for (const { t, kind } of eventsBetween(config, -LEAD_IN, end)) {
+    if (!open) {
+      const previous = windows.at(-1);
+      if (previous && t - DUCK_LEAD - previous.to < MIN_GAP) open = previous;
+      else windows.push(open = { from: t - DUCK_LEAD, to: end, sounds: [] });
+    }
+    open.sounds.push({ t, beep: kind === 'beep' });
+    if (kind === 'beep') {
+      open.to = t + BEEP_LENGTH + DUCK_TAIL;
+      open = undefined;
+    }
+  }
+  return { end, windows };
+}

@@ -3,7 +3,7 @@
 // fresh, complete cache. It takes over once every tab of the old version is closed.
 const CACHE = 'interval-timer-dev';
 const FILES = [
-  './', 'index.html', 'style.css', 'app.js', 'engine.js', 'clock.js', 'schedule.js', 'presets.js',
+  './', 'index.html', 'style.css', 'app.js', 'engine.js', 'native-engine.js', 'clock.js', 'schedule.js', 'presets.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
 

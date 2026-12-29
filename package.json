@@ -5,5 +5,13 @@
   "scripts": {
     "test": "node --test",
     "start": "npx --yes http-server public -p 8080 -c-1"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
   }
 }

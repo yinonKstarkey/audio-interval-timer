@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  beepAt, endTime, eventsBetween, nextBeep, parseTimestamps, shouldDuck, validateConfig,
+  beepAt, buildPlan, endTime, eventsBetween, nextBeep, parseTimestamps, shouldDuck, validateConfig,
 } from '../public/schedule.js';
 
 const fixed = (o = {}) => validateConfig({ mode: 'fixed', interval: 15, countdown: 3, offset: 0.5, leadIn: false, ...o });
@@ -69,4 +69,16 @@ test('other audio is lowered only around countdowns', () => {
 test('only custom sessions end by themselves', () => {
   assert.ok(Math.abs(endTime(custom([10, 60])) - 60.1) < 1e-9);
   assert.equal(endTime(fixed()), Infinity);
+});
+
+test('native plan holds every sound once and lowers audio when the web engine would', () => {
+  for (const c of [custom([4, 5.2, 30], { leadIn: true }), fixed({ interval: 20 })]) {
+    const plan = buildPlan(c);
+    const sounds = plan.windows.flatMap((w) => w.sounds);
+    assert.deepEqual(sounds, eventsBetween(c, -5, plan.end).map((e) => ({ t: e.t, beep: e.kind === 'beep' })));
+    for (let t = 10.03; t < 60; t += 0.1) {
+      assert.equal(plan.windows.some((w) => t >= w.from && t < w.to), t < plan.end && shouldDuck(c, t), `t=${t}`);
+    }
+  }
+  assert.equal(buildPlan(custom([4, 5.2], { leadIn: true })).windows.length, 1); // gaps under 1 s merge
 });

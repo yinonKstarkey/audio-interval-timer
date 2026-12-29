@@ -1,4 +1,5 @@
 import { Engine, platform } from './engine.js';
+import { NativeEngine } from './native-engine.js';
 import { PresetStore } from './presets.js';
 import { beepAt, nextBeep, parseTimestamps, validateConfig } from './schedule.js';
 
@@ -6,7 +7,8 @@ const $ = (id) => document.getElementById(id);
 const form = $('config');
 const fields = form.elements;
 const store = new PresetStore(localStorage);
-const engine = new Engine(render);
+const native = Boolean(globalThis.Capacitor?.isNativePlatform());
+const engine = native ? new NativeEngine(render) : new Engine(render);
 let loadedId;
 let wakeLock;
 let shown; // state last rendered
@@ -167,7 +169,7 @@ async function updateWakeLock() {
 
 /** Lock-screen and headset controls. */
 function updateMediaSession() {
-  if (!('mediaSession' in navigator)) return;
+  if (native || !('mediaSession' in navigator)) return;
   const locked = engine.audioMode === 'locked' && engine.state !== 'idle';
   navigator.mediaSession.metadata = locked ? new MediaMetadata({ title: 'Interval Timer' }) : null;
   navigator.mediaSession.playbackState = !locked ? 'none' : engine.state === 'running' ? 'playing' : 'paused';
@@ -176,6 +178,10 @@ function updateMediaSession() {
 }
 
 function showAudioNote() {
+  if (native) {
+    $('audio-note').textContent = 'Other audio is lowered during each countdown, also with the screen locked.';
+    return;
+  }
   const locked = fields.audioMode.value === 'locked';
   $('audio-note').textContent = platform.webkitSession
     ? (locked ? 'Keeps running with the screen locked. Your music will stop.'
@@ -213,9 +219,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 fields.audioMode.value = localStorage.getItem('interval-timer.audio-mode') ?? 'music';
-if (!platform.webkitSession && !platform.android) $('audio-fields').querySelectorAll('label').forEach((l) => { l.hidden = true; });
+if (native || (!platform.webkitSession && !platform.android)) $('audio-fields').querySelectorAll('label').forEach((l) => { l.hidden = true; });
 showMode();
 showAudioNote();
 render();
 
-navigator.serviceWorker?.register('sw.js');
+if (!native) navigator.serviceWorker?.register('sw.js'); // the apps bundle these files already
