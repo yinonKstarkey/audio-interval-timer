@@ -56,11 +56,15 @@ jobs:
       - run: npx cap sync android
       - name: Allow hardware acceleration for the emulator
         run: sudo chmod 666 /dev/kvm
+      - name: Make room for the emulator image
+        run: sudo rm -rf /usr/local/lib/android/sdk/ndk && df -h /
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
+          cores: 4
+          emulator-boot-timeout: 400
           working-directory: android
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: ./gradlew --no-daemon connectedDebugAndroidTest 
@@ -87,3 +91,12 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug
           -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
           | grep -E 'error|warning: .*App/App/|BUILD'
+      - name: Run the player in the simulator
+        run: |
+          set -eo pipefail
+          sdk=$(xcrun --sdk iphonesimulator --show-sdk-path)
+          xcrun swiftc -sdk "$sdk" -target "$(uname -m)-apple-ios16.0-simulator" \
+            ios/App/App/TimerSession.swift ios/smoke/main.swift -o "$RUNNER_TEMP/smoke"
+          device=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl bootstatus "$device" -b > /dev/null
+          xcrun simctl spawn "$device" "$RUNNER_TEMP/smoke"
