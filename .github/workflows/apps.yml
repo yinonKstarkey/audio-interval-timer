@@ -36,6 +36,10 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
   android-device-test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ['35', '37.0'] # 17 (API 37) restricts background audio
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -54,14 +58,17 @@ jobs:
         run: sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           working-directory: android
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: ./gradlew --no-daemon connectedDebugAndroidTest || (adb logcat -d -s TimerTest AndroidRuntime; exit 1)
+          script: ./gradlew --no-daemon connectedDebugAndroidTest 
       - if: always()
-        run: find android/app/build/outputs/androidTest-results -name 'logcat*.txt' -exec grep -h TimerTest {} + || true
+        run: |
+          cd android/app/build/outputs/androidTest-results
+          find . -name 'TEST-*.xml' -exec grep -hE -A6 '<testcase|<failure' {} +
+          find . -name 'logcat*.txt' -exec grep -h TimerTest {} + || true
   ios:
     runs-on: macos-latest
     timeout-minutes: 30

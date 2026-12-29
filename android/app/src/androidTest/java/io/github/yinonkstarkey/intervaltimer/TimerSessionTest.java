@@ -91,7 +91,6 @@ public class TimerSessionTest {
                 focus.add(String.format(Locale.ROOT, "%d@%.2f", change, session == null ? -1 : session.elapsed()));
             }, new Handler(music.getLooper()))
             .build();
-        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audio.requestAudioFocus(musicFocus));
 
         // When each sound is really presented, read back 0.4 s later from a fresh timestamp.
         long[] origin = new long[1];
@@ -104,6 +103,8 @@ public class TimerSessionTest {
         }, 400);
 
         try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            // Android 15 and later grant focus only to visible apps or foreground services.
+            assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audio.requestAudioFocus(musicFocus));
             onMain(() -> {
                 TimerService.start(context, plan(), "{}");
                 origin[0] = System.nanoTime() - (long) (TimerService.session.elapsedForTest() * 1e9);
