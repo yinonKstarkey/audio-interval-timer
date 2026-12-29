@@ -1,10 +1,13 @@
 # Audio Interval Timer
 
 A web timer that beeps at exact times, by fixed interval or custom list, with an audible countdown.
-It installs as an app, works offline, and has no account, backend or dependencies.
+It installs as an app, works offline, and has no account or backend. The web version has no dependencies.
 
 **Read this first:** a web app cannot do everything on a phone. No browser lets a page lower other
-apps' music *and* keep running behind a locked screen. See [docs/FEASIBILITY.md](docs/FEASIBILITY.md).
+apps' music *and* keep running behind a locked screen ([details](docs/FEASIBILITY.md)). The Android and
+iOS apps in this repository are built to do both: see [docs/NATIVE.md](docs/NATIVE.md).
+
+The web version:
 
 | | Music lowered during countdown | Screen locked, music playing | Screen locked, no music |
 |---|---|---|---|
@@ -13,7 +16,7 @@ apps' music *and* keep running behind a locked screen. See [docs/FEASIBILITY.md]
 | Windows / macOS | No, beeps play over music | n/a | n/a |
 
 The phone rows follow from browser source code and still need checking on real devices
-([checklist](docs/FEASIBILITY.md#device-checklist)).
+([checklist](docs/FEASIBILITY.md#device-checklist-web-version)).
 
 ## Use
 
@@ -29,7 +32,7 @@ The phone rows follow from browser source code and still need checking on real d
 
 ## Develop
 
-Needs Node 22 or later. There is no build step: `public/` is the site.
+Needs Node 24 or later. There is no build step: `public/` is the site.
 
 ```sh
 npm test    # scheduling, clock and preset tests
@@ -44,9 +47,11 @@ The service worker serves files cache-first. While developing, tick *Update on r
 | `public/schedule.js` | Pure timing maths: when each tick and beep plays, when to lower music |
 | `public/clock.js` | Maps the session clock to the audio clock and corrects drift |
 | `public/engine.js` | Audio graph, scheduling, per-platform behaviour |
+| `public/native-engine.js` | Stands in for `engine.js` inside the phone apps |
 | `public/presets.js` | Preset storage |
 | `public/app.js` | Interface |
 | `public/sw.js` | Offline cache |
+| `android/`, `ios/` | Phone apps ([docs/NATIVE.md](docs/NATIVE.md)) |
 
 ## Deploy
 

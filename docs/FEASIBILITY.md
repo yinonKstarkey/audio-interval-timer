@@ -37,7 +37,7 @@ released; the app releases it about 0.1 s after the beep. Elsewhere nothing was 
 75 s ahead, so throttled JavaScript does not matter. Bluetooth is the exception: latency of 100 to 300 ms is
 only corrected as far as the browser reports it. The early-beep offset can compensate for the rest.
 
-## Acceptance criteria
+## Acceptance criteria (web version)
 
 | # | Criterion | Status |
 |---|---|---|
@@ -48,20 +48,14 @@ only corrected as far as the browser reports it. The early-beep offset can compe
 | 7 | Continues with the screen locked | **Only in "Screen locked" mode, which stops music. Needs a device check** |
 | 8 | Consistent across platforms | **Not met** for audio, for the reasons above |
 
-## Recommendation: a native shell for phones
+## Phone apps
 
-Meeting 6 and 7 together needs native audio code. The most practical route is to wrap this same web app
-with [Capacitor](https://capacitorjs.com) and replace only `engine.js` with a small native plugin.
-The interface, presets and `schedule.js` stay as they are.
+Meeting 6 and 7 together needs native audio code, so the repository also holds Android and iOS apps that
+wrap this web app and replace only its audio engine. See [NATIVE.md](NATIVE.md) for how they work, how to
+install them, and what has and has not been tested. Lowering Spotify on a desktop would need a separate
+native program.
 
-- **iOS:** `AVAudioSession` with `.playback` and `.duckOthers`, plus the `audio` background mode.
-  Needs a Mac or a macOS CI runner to build, and an Apple Developer account to distribute.
-  To prove first on a device: whether ducking can be switched on and off while locked.
-- **Android:** a foreground media-playback service that requests
-  `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK` around each countdown.
-- **Desktop:** the web version stays. Lowering Spotify there would need a separate native program.
-
-## Device checklist
+## Device checklist (web version)
 
 Run a 2-minute session, 15 s interval, 3 s countdown, with Spotify playing.
 
