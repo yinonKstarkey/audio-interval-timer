@@ -155,4 +155,25 @@ public class TimerSessionTest {
             assertNull(TimerService.session);
         }
     }
+
+    @Test
+    public void startButtonReachesTheNativePlayer() throws Exception {
+        try (ActivityScenario<MainActivity> app = ActivityScenario.launch(MainActivity.class)) {
+            // Clicks until the page has loaded and the session exists.
+            for (int i = 0; i < 40 && TimerService.session == null; i++) {
+                SystemClock.sleep(500);
+                app.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(
+                    "if (document.getElementById('phase').textContent === 'Ready') document.getElementById('main-button').click()",
+                    null));
+            }
+            assertEquals(TimerSession.State.RUNNING, TimerService.session.state());
+            SystemClock.sleep(2000);
+            String[] phase = new String[1];
+            app.onActivity(activity -> activity.getBridge().getWebView().evaluateJavascript(
+                "document.getElementById('phase').textContent + '/' + document.getElementById('main-button').textContent",
+                value -> phase[0] = value));
+            SystemClock.sleep(500);
+            assertEquals("\"Get ready/Pause\"", phase[0]);
+        }
+    }
 }

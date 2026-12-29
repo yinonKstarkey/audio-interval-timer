@@ -55,6 +55,17 @@ paid Apple Developer Program.
 
 After changing anything in `public/`, run `npx cap sync` again.
 
+## What has been tested
+
+| | Result |
+|---|---|
+| Android 15 and 17 emulators, screen off, 6 countdowns | Another audio client was told to duck before every countdown and to return after every beep, each within 0.15 s of plan |
+| Android sound timing, from the audio output's own timestamps | Within 0.02 ms, except one sound at 49 ms on the Android 17 emulator |
+| iOS simulator | The player runs, and switches between mixing and ducking within 0.04 s of plan |
+| Real phones, Spotify, a locked iPhone, Bluetooth, phone calls | **Not tested** |
+
+CI repeats the emulator and simulator checks on every change to the apps.
+
 ## Test on a real phone
 
 Do the iPhone test first: Apple does not document whether ducking can be switched on and off
