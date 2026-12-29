@@ -60,7 +60,7 @@ After changing anything in `public/`, run `npx cap sync` again.
 | | Result |
 |---|---|
 | Android 15 and 17 emulators, screen off, 6 countdowns | Another audio client was told to duck before every countdown and to return after every beep, each within 0.15 s of plan |
-| Android sound timing, from the audio output's own timestamps | Within 0.02 ms, except one sound at 49 ms on the Android 17 emulator |
+| Android sound timing, from the audio output's own timestamps | Within 0.03 ms, except one sound at 49 ms on the Android 17 emulator |
 | iOS simulator | The player runs, and switches between mixing and ducking within 0.04 s of plan |
 | Real phones, Spotify, a locked iPhone, Bluetooth, phone calls | **Not tested** |
 
